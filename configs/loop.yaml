@@ -1,0 +1,18 @@
+# The shared loop: everything except the controller block u_PD, defined once for all three controllers.
+# Numbers are {value, unit, source}. Every other value names the one form the code implements;
+# src/io/config.py:load_loop_config rejects any other value and any unknown or missing key.
+# Not here: m0*g and the limits [T_min, T_max] (configs/plant.yaml); each controller's T_f and K_I, which
+# are tuned, with their bounds in configs/controllers/.
+version: loop_1
+timing:
+  T_s: {value: 0.01,  unit: s, source: "(assumption): 100 Hz"}
+  h:   {value: 0.001, unit: s, source: "(assumption): fixed-step RK4"}
+  T_h: {value: 24.0,  unit: s, source: "(assumption): the horizon of every run"}
+hold: zoh  # zero-order hold over n_sub = T_s/h = 10 substeps, which must be an integer
+update_order: [measure, filter, error, arm_block, integrator_clamp, command, hold]  # = src/sim/loop.py UPDATE_ORDER
+filter: {type: backward_euler_first_order, input: measurement, time_constant: per_arm_T_f, y_prev_init: y0, ydot_f_init: 0.0}  # T_f per controller
+error: {e: r_minus_y, edot: minus_ydot_f}  # e = r - y, edot = -ydot_f
+feedforward: {type: nominal_hover, value: m0_times_g, reads_true_mass: false}  # T_ff = m0*g, never m(t)
+integrator: {init: 0.0, anti_windup: clamping, clamp_on: unsaturated_v_with_candidate}
+saturation: {"on": total_thrust, limits: plant_T_min_T_max}  # "on" is quoted, since PyYAML reads a bare on as true
+initial_state: {z: 0.0, zdot: 0.0, T: feedforward, delay_buffer: 0.0}

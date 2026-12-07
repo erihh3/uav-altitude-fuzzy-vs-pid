@@ -1,0 +1,7 @@
+# The versions the results were produced with (Python 3.12).
+numpy==2.5.4
+scipy==1.18.1
+PyYAML==6.0.3
+cma==4.5.0
+matplotlib==3.11.2
+pytest==9.2.0

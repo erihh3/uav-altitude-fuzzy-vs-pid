@@ -1,0 +1,12 @@
+# PID baseline: structure and search box only, never a gain value. The search is log-uniform; every
+# bound is (assumption). Order = parameter order K_p, K_i, K_d, T_f. K_i plays the shared integrator's
+# K_I, so the K_i and T_f bounds equal the fuzzy controllers' K_I and T_f bounds.
+# src/io/config.py:load_bounds checks every key of this file.
+type: pid
+version: pid_1
+structure: {form: parallel, derivative: shared_filter, integral: shared_clamped_integrator, feedforward: shared, saturation: shared}
+bounds:  # {lower, upper, unit}
+  K_p: {lower: 0.5,   upper: 500.0, unit: "N/m"}
+  K_i: {lower: 0.05,  upper: 500.0, unit: "N/(m*s)"}
+  K_d: {lower: 0.05,  upper: 50.0,  unit: "N*s/m"}
+  T_f: {lower: 0.002, upper: 0.2,   unit: "s"}

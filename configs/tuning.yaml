@@ -1,0 +1,38 @@
+# Tuning settings: the cost, the failure rule, the optimiser, the budget and the margin term.
+# The same settings serve every controller. f = J + P + fail_penalty*n_fail, with J the mean over the
+# tuning set of ln ITAE + lambda_V*V/V_ref and P the margin term:
+# P = weight * min(max(0, target_deg - PM_min), target_deg - floor_deg) / target_deg, where PM_min is the
+# smallest linear phase margin (src/evaluation/margins.py) over the tuning set's own (mass, delay) pairs,
+# read from its file at run time, never typed here. No crossover counts as floor_deg. So 0 <= P <= 35 and
+# J + P < 50; the code asserts -50 < J + P < 50 for every candidate, so the spread stays below
+# fail_penalty = 100 and a candidate with a failed scenario ranks below every one without.
+# Every number marked (assumption) was fixed before the tuning. src/io/config.py and src/tuning/tuning.py
+# check every key.
+version: tuning_1
+cost:  # J = mean over the tuning set of [ln ITAE_s + lambda_V*V_s/V_ref]
+  lambda_V:     {value: 0.1,   unit: "1",   source: "(assumption)"}
+  V_ref:        {value: 50.0,  unit: "N/s", source: "(assumption)"}
+  fail_penalty: {value: 100.0, unit: "1",   source: "failure dominance: ordinal, not a tuned weight"}
+  J_floor:      {value: -85.0, unit: "1",   source: "the code asserts J > -85 for every candidate"}
+failure:
+  error_threshold: {value: 10.0, unit: "m", source: "(assumption): a run fails if |r - z| > 10 m"}
+  nonfinite: any_state_or_command  # a non-finite state or command is a failure too
+  itae_censor: error_at_threshold_to_horizon  # after a failure the error counts as 10 m to the end of the horizon
+  V_time: simulated  # V divides by the time actually simulated
+optimiser:  # identical for every controller
+  method: cma_es_ask_tell  # CMA-ES through pycma's ask/tell interface
+  package: {name: cma, version: "4.5.0", licence: "BSD-3-Clause"}  # every job asserts version == cma.__version__
+  space: normalised_log10_box  # x in [0, 1]^n, decoded by src/tuning/cost.py:decode
+  popsize_rule: "4 + floor(3*ln(n))"  # the package default; 8 for n = 4 and n = 5
+  sigma0: 0.25  # (assumption)
+  x0: {distribution: uniform, low: 0.2, high: 0.8, stream: "SeedSequence(seed, spawn_key=(0,)) -> PCG64"}  # drawn from the restart seed
+  fixed: {bounds_handling: package_bound_transform, stopping: fixed_generations_package_rules_ignored, final_mean_evaluated: false}
+  options_passed: {popsize: 8, bounds: [0.0, 1.0], verbose: -9, verb_log: 0, verb_disp: 0}  # given to pycma as written, plus seed: <the job's seed>
+budget: {N: 2016, R: 5, restart_seeds: [9001, 9002, 9003, 9004, 9005]}  # 252 generations of 8 per restart
+margin_term: {target_deg: 30.0, weight: 5.0, floor_deg: -180.0, pairs: tuning_set_mass_delay_pairs}  # (assumption)
+reads:  # the files the tuning reads, with the sha256 each must have
+  plant: {path: configs/plant.yaml, sha256: "2c434eded5729ba154aff0f8a85ec565f403df7a938329126b58b2b72b443271"}
+  loop: {path: configs/loop.yaml, sha256: "7d101c24377d240a6d66645cb499b7eafa68afed71991eca17535939ae648510"}
+  pid: {path: configs/controllers/pid.yaml, sha256: "0077e1ae611fb87ef46c465ecf1ae6bac7bdf802be88b217f4489d11444fcd39"}
+  mamdani: {path: configs/controllers/mamdani_pdi.yaml, sha256: "10fd9ab7e70f643aebcb40aa70092c32da40f534445cbb6deab394c79bd800d2"}
+  tsk: {path: configs/controllers/tsk_pdi.yaml, sha256: "d26183591d0c6f0fd19d8092439e07cbbb46bc68ef081b59ec009706c2047474"}

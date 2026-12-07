@@ -1,0 +1,10 @@
+# The reference model and the two weight feedforward terms, added around the tuned controllers.
+# The same numbers for the PID, the Mamdani and the TSK. Nothing here is tuned or varied.
+version: feedforward_1
+terms: [smooth, hover, drop]
+smooth:  # the controller follows a third-order smoothed target instead of the raw step
+  order: 3
+  w: 3.0  # rad/s (assumption): one value, not searched
+drop:  # told payload weight divided by the true one, drawn once per scenario with a payload release
+  factor_low: 0.8
+  factor_high: 1.2

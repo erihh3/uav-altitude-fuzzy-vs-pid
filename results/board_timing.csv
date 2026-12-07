@@ -1,0 +1,4 @@
+mode,cpu,python,numpy,arm,runs,n_calls,median_us,p99_us,max_us,misses,max_abs_dTc
+board_lite,Raspberry Pi Compute Module 5 Lite Rev 1.0,3.12.16,2.5.4,pid,12,28800,62.944,85.926,150.055,0,0.0
+board_lite,Raspberry Pi Compute Module 5 Lite Rev 1.0,3.12.16,2.5.4,mamdani,12,28800,380.056,458.852,639.056,0,0.0
+board_lite,Raspberry Pi Compute Module 5 Lite Rev 1.0,3.12.16,2.5.4,tsk,12,28800,257.296,325.352,439.667,0,0.0

@@ -1,0 +1,29 @@
+# The plant: the reduced vertical channel of a quadrotor.
+# m(t)·z̈ = T − m(t)·g + F_gust(t);  τ_T·Ṫ = sat[T_min, T_max](T_c) − T;  no drag, no ground.
+# Every leaf is {value, unit, source}; src/plant/dynamics.py:load_plant validates it. [Liu] values are
+# the illustrative reduced-benchmark parameters of that paper, not an identified airframe; "(assumption)"
+# marks a choice of this study. Not here: T_s, h and T_h (configs/loop.yaml) and the scenario values
+# (gust level, pulse time, masses, release time, delay, noise, seeds: configs/scenarios/).
+version: plant_1
+units: SI
+params:
+  m0:          {value: 1.2,    unit: kg,      source: "Liu, Table 1 (illustrative)"}
+  g:           {value: 9.81,   unit: m/s^2,   source: "standard gravity, rounded"}
+  tau_T:       {value: 0.05,   unit: s,       source: "Liu, Eq. 5 and Table 1 (illustrative lag)"}
+  T_min:       {value: 0.0,    unit: "N",     source: "(assumption): Liu's -12 N increment gives -0.23 N total, set to 0"}
+  T_up_margin: {value: 25.0,   unit: "N",     source: "Liu, Eq. 8 (+25 N increment)"}
+  T_max:       {value: 36.772, unit: "N",     source: "m0*g + 25 N, from Liu, Eq. 8"}
+  c_drag:      {value: 0.0,    unit: N*s/m,   source: "(assumption): no drag, as in Liu"}
+gust:  # F = m0*kappa_w*[S(t)*sum_i a_i*sin(2*pi*f_i*t + phi_i) + w_g(t)]
+  a:           {value: [0.30, 0.25, 0.20, 0.15], unit: m/s^2, source: "Liu, Eq. 14"}
+  f:           {value: [0.30, 0.80, 1.50, 2.50], unit: Hz,    source: "Liu, Eq. 14"}
+  A_g:         {value: 0.35,   unit: m/s^2,   source: "Liu"}
+  W_g:         {value: 0.60,   unit: s,       source: "Liu"}
+  S_levels:    {value: [0.50, 0.65, 0.80], unit: "1", source: "Liu"}
+  S_switch:    {value: [8.0, 16.0], unit: s, source: "(assumption): thirds of the 24 s horizon"}
+  pulse:       {value: raised_cosine_full_width, unit: "n/a", source: "(assumption): ours, not Liu's Eq. 16"}
+  scaling:     {value: m0_kappa_force, unit: "n/a", source: "(assumption): force = m0*kappa_w*[...]"}
+  phases:      {value: uniform_0_2pi, unit: "n/a", source: "Liu, Eqs. 13-18"}
+integrator:
+  method:      {value: rk4_fixed_step, unit: "n/a", source: "(assumption): fixed step, no tolerances"}
+  input_hold:  {value: zoh_sample_midpoint_gust, unit: "n/a", source: "(assumption): T_c and m held per sample; F_gust held per substep at its midpoint value"}
