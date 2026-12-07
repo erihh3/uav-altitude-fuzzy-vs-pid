@@ -1,36 +1,11 @@
-# PID, Mamdani or TSK for quadrotor altitude control: code and data
+# PID, Mamdani or TSK for quadrotor altitude control
 
-> **Português (pt-BR).** Este repositório traz o código, as configurações e os resultados por execução do artigo
-> "PID, Mamdani ou TSK? Um benchmark com ajuste de orçamento igual para o controle de altitude de quadrirrotores".
-> O restante deste arquivo está em inglês; a tabela abaixo liga os nomes usados no artigo às pastas.
 
 This repository holds what a reader needs to check the numbers of the paper: the simulated plant, the three
 controllers (a PID baseline, a Mamdani PD+I and a first-order TSK PD+I), the tuning code, the frozen parameter
 sets, the two scenario sets and the per-run results of the final test. Everything is simulation: a
 one-dimensional model of a quadrotor's vertical channel, with gusts, mass changes, a payload release,
 measurement delay and noise.
-
-## Where things are
-
-| In the paper (pt-BR) | Here |
-|---|---|
-| planta (modelo reduzido do canal vertical) | `configs/plant.yaml`, `src/plant/` |
-| malha comum aos três controladores | `configs/loop.yaml`, `src/sim/loop.py`, `src/sim/run.py` |
-| controlador PID | `configs/controllers/pid.yaml`, `src/controllers/baselines/pid.py` |
-| controladores Mamdani e TSK (funções de pertinência, regras, operadores) | `configs/controllers/mamdani_pdi.yaml`, `configs/controllers/tsk_pdi.yaml`, `src/controllers/fuzzy/` |
-| consequentes do TSK derivados do Mamdani | `scripts/derive_tsk_consequents.py` |
-| conjunto de ajuste (24 cenários) | `configs/scenarios/tuning_set.yaml` |
-| conjunto de teste (300 cenários, 6 células de 50) | `configs/scenarios/test_set.yaml` |
-| custo do ajuste, orçamento, reinícios, termo de margem de fase | `configs/tuning.yaml`, `src/tuning/`, `src/evaluation/margins.py` |
-| conjuntos de parâmetros congelados e representantes | `configs/frozen/` |
-| modelo de referência e ações antecipativas de peso | `configs/feedforward.yaml`, `src/sim/feedforward.py`, `configs/scenarios/payload_told.yaml` |
-| ITAE relativo a eventos e demais grandezas | `src/evaluation/metrics.py` |
-| execuções do teste final (4.500 linhas) | `results/test_metrics.csv` |
-| execução de exemplo (figura de resposta) | `results/test_example.csv` |
-| razões de ITAE, intervalos e veredictos | `scripts/stats.py`, `results/stats/contrasts.csv` |
-| grandezas secundárias e falhas | `results/stats/secondary.csv`, `results/stats/failures.csv` |
-| primeiro teste (as duas razões citadas) | `results/first_test_metrics.csv`, `results/first_test_stats/contrasts.csv` |
-| custo de inferência na placa | `results/board_timing.csv` |
 
 ## Install
 
@@ -107,16 +82,6 @@ budget (2,016 counted evaluations per restart, 5 restarts with seeds 9001 to 900
 The tuning was not re-run from this repository. The last command says how many of the re-run's sets have
 bit for bit the parameters of `configs/frozen/`.
 
-## What is not here
-
-- The tuning histories (every candidate of every restart). Re-running the tuning produces them.
-- Trajectories other than the one example run. `scripts/run_test.py` recomputes any of them.
-- The study's internal record: plans, the dated log and earlier exploratory rounds. The paper's section on the
-  order of events says what was decided before and after results were seen.
-- The paper's source, and the scripts that format its tables and draw its figures.
-- The code that timed the controllers on the board. `results/board_timing.csv` holds the measured times per
-  call. As the paper says, the parameter sets that were timed are the representatives of the second tuning
-  (the same structure as the reported ones, other gains), which are not in this repository either.
 
 ## Hashes
 
