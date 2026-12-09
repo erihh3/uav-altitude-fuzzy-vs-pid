@@ -21,7 +21,7 @@
 
 ---
 
-## In one paragraph
+## Summary
 
 Many comparisons of fuzzy and classical altitude controllers tune the fuzzy one with care and the classical one
 by hand, or don't say how the classical one was tuned. This study gives a **PID** (filtered derivative,
@@ -89,17 +89,7 @@ Each cell holds 50 seeds; all cells have the same gust level, 80 ms delay and 1.
 | `F-D/R_E1` | 1.62 → 1.08 kg payload release at 15 s | two steps, profile 1 | 0.958 | 0.996 |
 | `F-D/R_E2` | 1.62 → 1.08 kg payload release at 15 s | two steps, profile 2 | 0.958 | 0.996 |
 
-```mermaid
-xychart-beta
-    title "ITAE ratio against the PID, per cell (below 1 = lower error)"
-    x-axis ["F-L/R_E1", "F-L/R_E2", "F-H/R_E1", "F-H/R_E2", "F-D/R_E1", "F-D/R_E2"]
-    y-axis "ratio" 0.93 --> 1.0
-    line [0.947, 0.945, 0.981, 0.982, 0.958, 0.958]
-    line [0.995, 0.995, 0.994, 0.993, 0.996, 0.996]
-```
-
-<sub>Upper line: TSK / PID. Lower line: Mamdani / PID. All 95% intervals per cell lie below 1; see
-`results/stats/contrasts.csv`.</sub>
+<sub>All 95% intervals per cell lie below 1; see `results/stats/contrasts.csv`.</sub>
 
 The ordering does not hang on one lucky tuning run: across all 25 pairings of the 5 restarts of each arm, every
 Mamdani/PID ratio lies in [0.960, 0.962] and every TSK/PID ratio in [0.993, 0.996] (`results/stats/cross.csv`).
